@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Dashboard | The TRifting</title>
+  
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#090a0d">
+  
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       PIN AUTHENTICATION MODAL (TAMPIL PERTAMA KALI)
+       ======================================================================== -->
+  <div class="admin-modal-backdrop" id="pinModal" style="display: flex;">
+    <div class="admin-modal-box" style="text-align: center;">
+      <div style="font-size: 2.2rem; margin-bottom: 8px;">🔒</div>
+      <h2 style="font-family: var(--font-heading); font-size: 1.4rem; letter-spacing: 1px; text-transform: uppercase;">Akses Admin Toko</h2>
+      <p style="font-size: 0.8rem; color: #9ca3af; margin-top: 4px;">Masukkan 6-digit PIN keamanan untuk mengelola [The TRifting].</p>
+      
+      <div class="pin-input-group">
+        <input type="password" id="adminPinInput" class="pin-digit-box" style="width: 200px; font-size: 1.4rem; letter-spacing: 6px;" maxlength="10" placeholder="••••••" autofocus onkeydown="if(event.key==='Enter') submitPinLogin()">
+      </div>
+
+      <button id="btnSubmitPin" class="btn-primary-block" onclick="submitPinLogin()">Masuk Dashboard</button>
+      <div style="margin-top: 14px;">
+        <a href="index.html" style="color: #6b7280; font-size: 0.75rem; text-decoration: none;">&larr; Kembali ke Katalog Pembeli</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       NAVBAR ADMIN
+       ======================================================================== -->
+  <header class="admin-navbar">
+    <div class="admin-nav-inner">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <a href="admin.html" class="admin-brand">
+          ⚡ The <span>TRifting</span>
+        </a>
+        <span class="admin-tag">ADMIN DASHBOARD</span>
+      </div>
+
+      <div class="admin-nav-actions">
+        <button class="btn-admin" onclick="loadAdminDashboard()" title="Segarkan Data Server">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          <span style="display: none; @media(min-width:640px){display:inline;}">Refresh</span>
+        </button>
+        <a href="index.html" target="_blank" class="btn-admin" title="Lihat Tampilan Pembeli">
+          Lihat Toko ↗
+        </a>
+        <button class="btn-admin btn-admin-danger" onclick="logoutAdmin()" title="Keluar">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       KONTEN UTAMA DASHBOARD
+       ======================================================================== -->
+  <main class="admin-container">
+
+    <!-- 1. Ringkasan Metrik (Grid 2-3 Kolom Anti Tumpuk Vertikal) -->
+    <div class="metrics-grid">
+      <div class="metric-card green">
+        <span class="metric-label">Stok Tersedia</span>
+        <span class="metric-value" id="mStokTersedia">0</span>
+        <span class="metric-sub">Barang siap dipesan</span>
+      </div>
+
+      <div class="metric-card amber">
+        <span class="metric-label">Dibooking</span>
+        <span class="metric-value" id="mStokDibooking">0</span>
+        <span class="metric-sub">Menunggu pembayaran</span>
+      </div>
+
+      <div class="metric-card blue">
+        <span class="metric-label">Terjual Hari Ini</span>
+        <span class="metric-value" id="mTerjualHariIni">0</span>
+        <span class="metric-sub">Closing hari ini</span>
+      </div>
+
+      <div class="metric-card purple">
+        <span class="metric-label">Terjual Bulan Ini</span>
+        <span class="metric-value" id="mTerjualBulanIni">0</span>
+        <span class="metric-sub">Volume bulan berjalan</span>
+      </div>
+
+      <div class="metric-card lime">
+        <span class="metric-label">Total Omzet</span>
+        <span class="metric-value" id="mTotalOmzet" style="color: #ccff00; font-size: 1.15rem;">Rp 0</span>
+        <span class="metric-sub">Penjualan kotor</span>
+      </div>
+
+      <div class="metric-card green">
+        <span class="metric-label">Laba Bersih</span>
+        <span class="metric-value" id="mTotalLaba" style="color: #10b981; font-size: 1.15rem;">Rp 0</span>
+        <span class="metric-sub">Harga Jual - Modal</span>
+      </div>
+    </div>
+
+    <!-- 2. Peringatan Barang Dibooking > 24 Jam -->
+    <div class="alert-box-24h" id="alert24hContainer" style="display: none;">
+      <div class="alert-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>PERINGATAN: ADA BARANG DIBOOKING MELEBIHI 24 JAM TANPA PELUNASAN!</span>
+      </div>
+      <div id="alert24hList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    </div>
+
+    <!-- 3. Tab Navigasi Admin -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" data-tab="tabProduk">📦 Kelola Stok Produk</button>
+      <button class="tab-btn" data-tab="tabTransaksi">💰 Riwayat Transaksi & Laba</button>
+      <button class="tab-btn" data-tab="tabPembeli">👥 Direktori Pembeli</button>
+      <button class="tab-btn" data-tab="tabPengaturan">⚙️ Pengaturan & PIN</button>
+    </div>
+
+    <!-- ======================================================================
+         TAB 1: KELOLA PRODUK
+         ====================================================================== -->
+    <div class="tab-pane active" id="tabProduk">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+        <div style="display: flex; gap: 8px; flex: 1; max-width: 400px;">
+          <input type="text" id="adminProdSearch" class="form-control" placeholder="Cari ID, nama produk, atau kategori...">
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-admin" onclick="exportToCsv('produk')">📥 Ekspor Stok CSV</button>
+          <button class="btn-admin btn-admin-primary" onclick="openAddProductModal()">+ Tambah Barang Baru</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Produk</th>
+              <th>LD / P</th>
+              <th>Kondisi</th>
+              <th>Modal</th>
+              <th>Jual</th>
+              <th>Laba</th>
+              <th>Status</th>
+              <th>1-Click Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody">
+            <tr><td colspan="10" style="text-align: center; padding: 24px; color: #9ca3af;">Memuat data produk...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         TAB 2: RIWAYAT TRANSAKSI
+         ====================================================================== -->
+    <div class="tab-pane" id="tabTransaksi">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Rekapitulasi Penjualan Barang Thrift</h3>
+          <p style="font-size: 0.75rem; color: #9ca3af;">Tercatat otomatis saat barang diubah statusnya menjadi Terjual.</p>
+        </div>
+        <button class="btn-admin" onclick="exportToCsv('transaksi')">📥 Ekspor Transaksi CSV</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID Transaksi</th>
+              <th>Waktu Laku</th>
+              <th>Nama Produk</th>
+              <th>Harga Modal</th>
+              <th>Harga Jual</th>
+              <th>Laba Bersih</th>
+              <th>Nama Pembeli</th>
+              <th>WhatsApp</th>
+              <th>Durasi Laku</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsTableBody">
+            <tr><td colspan="9" style="text-align: center; padding: 24px; color: #9ca3af;">Memuat riwayat transaksi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         TAB 3: DIREKTORI PEMBELI
+         ====================================================================== -->
+    <div class="tab-pane" id="tabPembeli">
+      <div style="margin-bottom: 14px;">
+        <h3 style="font-size: 1.1rem; font-weight: 700;">Data Pelanggan & Riwayat Belanja</h3>
+        <p style="font-size: 0.75rem; color: #9ca3af;">Dihitung berdasarkan nomor WhatsApp unik pembeli.</p>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Nama Pelanggan</th>
+              <th>No. WhatsApp</th>
+              <th>Alamat Pengiriman</th>
+              <th>Total Order</th>
+              <th>Total Belanja</th>
+              <th>Terakhir Belanja</th>
+            </tr>
+          </thead>
+          <tbody id="customersTableBody">
+            <tr><td colspan="6" style="text-align: center; padding: 24px; color: #9ca3af;">Memuat data pembeli...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         TAB 4: PENGATURAN TOKO & PIN
+         ====================================================================== -->
+    <div class="tab-pane" id="tabPengaturan">
+      <div style="max-width: 650px; background: var(--admin-card); border: 1px solid var(--admin-border); border-radius: 8px; padding: 24px;">
+        <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 16px;">Konfigurasi Operasional Toko</h3>
+        
+        <form onsubmit="handleSaveSettings(event)">
+          <div class="form-group">
+            <label class="form-label" for="setStoreName">Nama Toko</label>
+            <input type="text" id="setStoreName" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setWaNumber">Nomor WhatsApp Admin (Format Internasional)</label>
+            <input type="text" id="setWaNumber" class="form-control" placeholder="Contoh: 6281234567890" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setOperatingHours">Jam Operasional</label>
+            <input type="text" id="setOperatingHours" class="form-control" placeholder="10:00 - 21:00 WIB" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setNextDrop">Jadwal Drop Berikutnya (Untuk Countdown)</label>
+            <input type="text" id="setNextDrop" class="form-control" placeholder="YYYY-MM-DD HH:mm (Contoh: 2026-11-25 19:00)">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setDropBanner">Teks Banner Drop Promosi</label>
+            <input type="text" id="setDropBanner" class="form-control" placeholder="DROP #07: WINTER & WORKWEAR EDITION">
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid var(--admin-border); margin: 20px 0;">
+
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: #ccff00; margin-bottom: 12px;">Keamanan: Ganti PIN Admin</h4>
+          <div class="form-group">
+            <label class="form-label" for="setNewPin">PIN Baru (Kosongkan jika tidak ingin ganti PIN)</label>
+            <input type="password" id="setNewPin" class="form-control" placeholder="Masukkan 4-10 digit PIN baru" maxlength="10">
+          </div>
+
+          <button type="submit" id="btnSaveSettings" class="btn-primary-block" style="margin-top: 20px;">Simpan Pengaturan</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL TAMBAH & EDIT PRODUK
+       ======================================================================== -->
+  <div class="admin-modal-backdrop" id="productFormModal" style="display: none;">
+    <div class="admin-modal-box" style="max-width: 640px; max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 id="productFormModalTitle" style="font-size: 1.2rem; font-weight: 700;">Tambah Barang Thrift</h3>
+        <button onclick="closeAdminModal('productFormModal')" style="background: none; border: none; color: #9ca3af; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+
+      <form id="productForm" onsubmit="handleSaveProduct(event)">
+        <input type="hidden" id="prodIdField">
+
+        <div class="form-group">
+          <label class="form-label" for="prodName">Nama Barang Thrift *</label>
+          <input type="text" id="prodName" class="form-control" placeholder="Contoh: Vintage Carhartt Detroit Jacket" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label class="form-label" for="prodCategory">Kategori *</label>
+            <select id="prodCategory" class="form-control" required>
+              <option value="Jackets">Jackets</option>
+              <option value="Hoodies">Hoodies</option>
+              <option value="T-Shirts">T-Shirts</option>
+              <option value="Pants">Pants</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prodSize">Tag Ukuran *</label>
+            <input type="text" id="prodSize" class="form-control" placeholder="Contoh: L (Fit L/XL)" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label class="form-label" for="prodChestWidth">Lebar Dada / LD (cm)</label>
+            <input type="number" id="prodChestWidth" class="form-control" placeholder="Contoh: 58">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prodLength">Panjang / P (cm)</label>
+            <input type="number" id="prodLength" class="form-control" placeholder="Contoh: 68">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label class="form-label" for="prodCondition">Kondisi Barang *</label>
+            <select id="prodCondition" class="form-control" required>
+              <option value="Like New">Like New (Mulus 9/10)</option>
+              <option value="Good">Good (Terawat)</option>
+              <option value="Ada Minus">Ada Minus</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prodDefectNotes">Catatan Minus (Jika Ada)</label>
+            <input type="text" id="prodDefectNotes" class="form-control" placeholder="Contoh: Pudar tipis di kerah atau '-'">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label class="form-label" for="prodModalPrice">Harga Modal / HPP (Rp) *</label>
+            <input type="number" id="prodModalPrice" class="form-control" placeholder="250000" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prodSellPrice">Harga Jual (Rp) *</label>
+            <input type="number" id="prodSellPrice" class="form-control" placeholder="450000" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prodMainPhoto">URL Foto Utama *</label>
+          <input type="url" id="prodMainPhoto" class="form-control" placeholder="https://..." required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prodExtraPhotos">URL Foto Tambahan (Pisahkan dengan koma)</label>
+          <input type="text" id="prodExtraPhotos" class="form-control" placeholder="https://...2.jpg, https://...3.jpg">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prodDescription">Deskripsi Detail</label>
+          <textarea id="prodDescription" class="form-control" placeholder="Keterangan bahan, tag vintage, keunikan pakaian..."></textarea>
+        </div>
+
+        <button type="submit" id="btnSaveProduct" class="btn-primary-block" style="margin-top: 10px;">Simpan Barang</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL KONFIRMASI STATUS TERJUAL (SOLD)
+       ======================================================================== -->
+  <div class="admin-modal-backdrop" id="soldConfirmModal" style="display: none;">
+    <div class="admin-modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #ef4444;">Tandai Barang Terjual (Sold)</h3>
+        <button onclick="closeAdminModal('soldConfirmModal')" style="background: none; border: none; color: #9ca3af; font-size: 1.4rem; cursor: pointer;">&times;</button>
+      </div>
+
+      <p style="font-size: 0.85rem; color: #9ca3af; margin-bottom: 12px;">
+        Produk: <strong id="soldProdTitle" style="color: #fff;">-</strong>
+      </p>
+
+      <form onsubmit="handleConfirmSold(event)">
+        <input type="hidden" id="soldProdId">
+
+        <div class="form-group">
+          <label class="form-label" for="soldBuyerName">Nama Pembeli</label>
+          <input type="text" id="soldBuyerName" class="form-control" placeholder="Nama pelanggan" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="soldBuyerPhone">Nomor WhatsApp Pembeli</label>
+          <input type="text" id="soldBuyerPhone" class="form-control" placeholder="08123456789" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="soldBuyerAddress">Kota / Alamat Singkat</label>
+          <input type="text" id="soldBuyerAddress" class="form-control" placeholder="Contoh: Jakarta Selatan">
+        </div>
+
+        <button type="submit" id="btnSubmitSold" class="btn-primary-block" style="background: #ef4444; color: #fff; margin-top: 14px;">
+          Catat Terjual & Bukukan Laba
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Sistem & OS Cache
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & Logs
+.vscode/
+.idea/
+*.log

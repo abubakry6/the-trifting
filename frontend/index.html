@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>The TRifting | Curated 1-of-1 Vintage Streetwear</title>
+  
+  <!-- Meta SEO & Theme -->
+  <meta name="description" content="Toko thrifting curated vintage streetwear, workwear, and accessories 1-of-1. Detail ukuran presisi dan order via WhatsApp.">
+  <meta name="theme-color" content="#0c0d10">
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP ANNOUNCEMENT BAR & NEXT DROP COUNTDOWN
+       ======================================================================== -->
+  <div class="announcement-bar">
+    <div class="container announcement-content">
+      <div class="drop-info">
+        <span class="pulse-dot"></span>
+        <span id="dropBannerText">DROP #07: WINTER & WORKWEAR EDITION</span>
+      </div>
+      <div class="countdown-box">
+        <span>NEXT DROP IN:</span>
+        <span id="dropCountdownTimer">MEMUAT...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SITE HEADER / NAVBAR
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ccff00" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span class="brand-title store-name-text">The <span>TRifting</span></span>
+        <span class="brand-badge">1-OF-1 THRIFT</span>
+      </a>
+
+      <div class="header-actions">
+        <!-- Tombol Keranjang -->
+        <button class="btn-icon" onclick="openCartModal()" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-badge" id="headerCartCount" style="display: none;">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO SECTION (STREETWEAR AESTHETIC)
+       ======================================================================== -->
+  <section class="hero-section">
+    <div class="container">
+      <p class="hero-tagline">LIMITED DROP &bull; ONLY 1 PCS EACH</p>
+      <h1 class="hero-title">BUILT DIFFERENT.<br>CURATED TO <span class="highlight">STAND OUT</span>.</h1>
+      <p class="hero-subtitle">Koleksi pakaian & aksesoris thrift pilihan kualitas tinggi. Begitu terjual, tidak akan pernah ada lagi.</p>
+      
+      <div class="hero-features">
+        <div class="feature-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>100% 1-of-1 Item</span>
+        </div>
+        <div class="feature-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>Ukuran Presisi (LD & P)</span>
+        </div>
+        <div class="feature-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>Checkout via WhatsApp</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       STICKY FILTER & SEARCH CONTROLS
+       ======================================================================== -->
+  <section class="filter-section">
+    <div class="container">
+      <!-- Search & Sort Row -->
+      <div class="search-bar-row">
+        <div class="search-input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Cari nama pakaian, brand, atau detail...">
+        </div>
+        <select id="sortSelect" class="sort-select" aria-label="Urutkan Katalog">
+          <option value="newest">Terbaru</option>
+          <option value="cheapest">Termurah</option>
+          <option value="priciest">Termahal</option>
+        </select>
+      </div>
+
+      <!-- Kategori Pills (Horizontal Scroll) -->
+      <div class="category-scroll">
+        <button class="cat-pill active" data-cat="ALL">SEMUA BARANG</button>
+        <button class="cat-pill" data-cat="Jackets">JACKETS</button>
+        <button class="cat-pill" data-cat="Hoodies">HOODIES</button>
+        <button class="cat-pill" data-cat="T-Shirts">T-SHIRTS</button>
+        <button class="cat-pill" data-cat="Pants">PANTS</button>
+        <button class="cat-pill" data-cat="Accessories">ACCESSORIES</button>
+      </div>
+
+      <!-- Filter Dropdowns Tambahan -->
+      <div class="filter-dropdowns">
+        <select id="filterSizeSelect" class="filter-select" aria-label="Filter Ukuran">
+          <option value="ALL">Semua Ukuran</option>
+          <option value="S">Ukuran S</option>
+          <option value="M">Ukuran M</option>
+          <option value="L">Ukuran L</option>
+          <option value="XL">Ukuran XL</option>
+          <option value="XXL">Ukuran XXL</option>
+        </select>
+
+        <select id="filterCondSelect" class="filter-select" aria-label="Filter Kondisi">
+          <option value="ALL">Semua Kondisi</option>
+          <option value="Like New">Like New (Mulus 9/10)</option>
+          <option value="Good">Good (Terawat)</option>
+          <option value="Ada Minus">Ada Minus</option>
+        </select>
+
+        <button class="btn-reset-filter" onclick="resetFilters()">Reset Filter</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       MAIN CATALOG GRID
+       ======================================================================== -->
+  <main class="container" style="padding-top: 16px;">
+    <div class="catalog-stats">
+      <span id="catalogCountText">Memuat katalog...</span>
+      <span style="font-size: 0.75rem; color: #6b7280;">Stok Real-time Google Sheets</span>
+    </div>
+
+    <!-- Container Grid Produk -->
+    <div id="productGrid" class="product-grid">
+      <!-- Produk akan dirender secara dinamis oleh app.js -->
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       MODAL DETAIL PRODUK (DETAIL UKURAN, MINUS, FOTO GALERI)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="productDetailModal">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeModal('productDetailModal')" aria-label="Tutup Detail">&times;</button>
+      
+      <!-- Galeri Foto -->
+      <div class="detail-gallery">
+        <img id="modalMainImg" class="detail-main-img" src="" alt="Foto Produk">
+      </div>
+      <!-- Thumbnail List -->
+      <div id="modalThumbs" class="detail-thumbs" style="display: none;"></div>
+
+      <!-- Informasi Produk -->
+      <div class="detail-content">
+        <div class="detail-header">
+          <div id="modalBadges" class="detail-badges"></div>
+          <h2 id="modalTitle" class="detail-title">Nama Produk Thrift</h2>
+          <div id="modalPrice" class="detail-price">Rp 0</div>
+        </div>
+
+        <!-- Tabel Ukuran Presisi (LD & P) -->
+        <table class="size-table">
+          <tbody id="modalSizeTableBody"></tbody>
+        </table>
+
+        <!-- Box Peringatan Catatan Minus -->
+        <div id="modalDefectBox" class="defect-callout" style="display: none;">
+          <strong>⚠️ CATATAN KONDISI / MINUS:</strong>
+          <span id="modalDefectText">-</span>
+        </div>
+
+        <!-- Deskripsi Barang -->
+        <p id="modalDesc" class="detail-desc"></p>
+
+        <!-- Tombol Aksi Beli -->
+        <button id="modalBtnAction" class="btn-primary-block">TAMBAH KE KERANJANG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL KERANJANG & CHECKOUT WHATSAPP
+       ======================================================================== -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal-box cart-drawer-box">
+      <button class="modal-close-btn" onclick="closeModal('cartModal')" aria-label="Tutup Keranjang">&times;</button>
+      
+      <div style="padding: 18px 20px 12px; border-bottom: 1px solid var(--border-subtle);">
+        <h3 style="font-family: var(--font-heading); font-size: 1.3rem; letter-spacing: 0.5px;">KERANJANG PESANAN</h3>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">Setiap barang thrift hanya ada 1 pcs. Segera selesaikan pesanan.</p>
+      </div>
+
+      <!-- Daftar Barang di Keranjang -->
+      <div id="cartItemsList" class="cart-items-list"></div>
+
+      <!-- Ringkasan Total Belanja -->
+      <div class="cart-summary">
+        <span class="cart-total-label">Total Pesanan:</span>
+        <span id="cartTotalPrice" class="cart-total-price">Rp 0</span>
+      </div>
+
+      <!-- Formulir Pengiriman Cepat -->
+      <div class="checkout-form-box">
+        <div class="form-group">
+          <label class="form-label" for="checkoutBuyerName">Nama Lengkap *</label>
+          <input type="text" id="checkoutBuyerName" class="form-control" placeholder="Contoh: Budi Santoso" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="checkoutBuyerPhone">Nomor WhatsApp Aktif *</label>
+          <input type="tel" id="checkoutBuyerPhone" class="form-control" placeholder="Contoh: 08123456789" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="checkoutBuyerAddress">Alamat Lengkap Pengiriman *</label>
+          <textarea id="checkoutBuyerAddress" class="form-control" placeholder="Jalan, No. Rumah, RT/RW, Kelurahan, Kecamatan, Kota, Kode Pos" required></textarea>
+        </div>
+
+        <button id="btnSubmitOrder" class="btn-primary-block" onclick="handleCheckoutWhatsApp()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          PESAN SEKARANG VIA WHATSAPP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SITE FOOTER
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-brand store-name-text">The <span>TRifting</span></div>
+      <p class="footer-tagline">Kurasi pakaian bekas bermutu tinggi, bersih, wangi, dan siap pakai. Stok selalu eksklusif 1-of-1.</p>
+      
+      <div class="footer-links">
+        <a href="#searchInput">Katalog</a>
+        <a href="javascript:void(0)" onclick="openCartModal()">Keranjang Belanja</a>
+        <a href="admin.html">Dashboard Admin</a>
+      </div>
+
+      <p class="footer-copy">&copy; 2026 <span class="store-name-text">The TRifting</span>. All rights reserved. Powered by Google Apps Script & Vercel.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

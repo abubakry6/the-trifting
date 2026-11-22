@@ -1,0 +1,433 @@
+/* ==========================================================================
+   [The TRifting] - admin.css
+   Desain Dashboard Admin & Manajemen Toko Thrifting (ZettBOT Standards)
+   Grid 2-3 Kolom, Fluid Table Typography, Proteksi PIN, Alert Booking 24 Jam
+   ========================================================================== */
+
+:root {
+  --admin-bg: #090a0d;
+  --admin-card: #13151c;
+  --admin-card-hover: #1a1c26;
+  --admin-border: #222533;
+  --admin-text: #f3f4f6;
+  --admin-muted: #9ca3af;
+  
+  --color-green: #10b981;
+  --color-blue: #3b82f6;
+  --color-amber: #f59e0b;
+  --color-red: #ef4444;
+  --color-purple: #8b5cf6;
+  --color-accent: #ccff00;
+  
+  --font-heading: 'Impact', 'Arial Black', sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  padding-bottom: 60px;
+}
+
+/* ==========================================================================
+   NAVBAR ADMIN
+   ========================================================================== */
+.admin-navbar {
+  background-color: #101218;
+  border-bottom: 1px solid var(--admin-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.admin-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--admin-text);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  letter-spacing: 1px;
+}
+
+.admin-brand span {
+  color: var(--color-accent);
+}
+
+.admin-tag {
+  background: #272a38;
+  color: var(--color-accent);
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.admin-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-admin {
+  background: #1e2230;
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-admin:hover {
+  background: #2a2f42;
+  border-color: #3b425d;
+}
+
+.btn-admin-primary {
+  background: var(--color-accent);
+  color: #000;
+  border-color: var(--color-accent);
+}
+.btn-admin-primary:hover {
+  background: #b8e600;
+  border-color: #b8e600;
+}
+
+.btn-admin-danger {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--color-red);
+}
+.btn-admin-danger:hover {
+  background: var(--color-red);
+  color: #fff;
+}
+
+/* ==========================================================================
+   METRICS SUMMARY (GRID 2-3 KOLOM ANTI TUMPUK)
+   ========================================================================== */
+.admin-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 768px) {
+  .metrics-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .metrics-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.metric-card {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+}
+.metric-card.green::before { background: var(--color-green); }
+.metric-card.blue::before { background: var(--color-blue); }
+.metric-card.amber::before { background: var(--color-amber); }
+.metric-card.purple::before { background: var(--color-purple); }
+.metric-card.lime::before { background: var(--color-accent); }
+.metric-card.red::before { background: var(--color-red); }
+
+.metric-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--admin-text);
+  line-height: 1.2;
+}
+
+.metric-sub {
+  font-size: 0.7rem;
+  color: var(--admin-muted);
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   ALERT BOOKING > 24 JAM
+   ========================================================================== */
+.alert-box-24h {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alert-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-amber);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.alert-item-card {
+  background: #181922;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+
+.alert-info-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.alert-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   TAB NAVIGATION
+   ========================================================================== */
+.admin-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--admin-border);
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--admin-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 10px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: var(--admin-text);
+}
+
+.tab-btn.active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.tab-pane {
+  display: none;
+}
+.tab-pane.active {
+  display: block;
+}
+
+/* ==========================================================================
+   TABEL RESPONSIVE & FLUID TYPOGRAPHY
+   ========================================================================== */
+.table-wrapper {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  overflow-x: auto;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(0.72rem, 1.2vw, 0.82rem);
+  text-align: left;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--admin-border);
+  vertical-align: middle;
+}
+
+.admin-table th {
+  background: #171922;
+  color: var(--admin-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.admin-table tr:hover td {
+  background-color: var(--admin-card-hover);
+}
+
+.badge-status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-status.tersedia {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--color-green);
+  border: 1px solid var(--color-green);
+}
+.badge-status.dibooking {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--color-amber);
+  border: 1px solid var(--color-amber);
+}
+.badge-status.terjual {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--color-red);
+  border: 1px solid var(--color-red);
+}
+
+/* 1-Click Status Dropdown / Button Group */
+.status-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-status-quick {
+  background: #1e2230;
+  border: 1px solid var(--admin-border);
+  color: var(--admin-muted);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-status-quick:hover {
+  color: #fff;
+}
+.btn-status-quick.sold:hover {
+  background: var(--color-red);
+  border-color: var(--color-red);
+}
+.btn-status-quick.available:hover {
+  background: var(--color-green);
+  border-color: var(--color-green);
+}
+
+/* ==========================================================================
+   MODAL DIALOG (PIN LOGIN & EDIT PRODUK)
+   ========================================================================== */
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.admin-modal-box {
+  background: #14161f;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 520px;
+  padding: 24px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+}
+
+.pin-input-group {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.pin-digit-box {
+  width: 50px;
+  height: 56px;
+  background: #0b0c10;
+  border: 2px solid var(--admin-border);
+  border-radius: 8px;
+  color: var(--color-accent);
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-align: center;
+  font-family: monospace;
+}
+
+.pin-digit-box:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
