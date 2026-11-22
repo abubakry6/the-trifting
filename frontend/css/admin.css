@@ -431,3 +431,73 @@ body {
   outline: none;
   border-color: var(--color-accent);
 }
+
+/* ==========================================================================
+   UPLOAD DROPZONE & PREVIEW FOTO PRODUK
+   ========================================================================== */
+.upload-dropzone {
+  background: #0d0f14;
+  border: 2px dashed #2d3245;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.upload-dropzone:hover {
+  border-color: var(--color-accent);
+  background: #141722;
+}
+
+.btn-change-photo {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  border: 1px solid #3b425d;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-change-photo:hover {
+  background: var(--color-accent);
+  color: #000;
+}
+
+.extra-thumb-box {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #2d3245;
+  background: #000;
+}
+
+.extra-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.extra-thumb-del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: rgba(239, 68, 68, 0.85);
+  color: #fff;
+  border: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}

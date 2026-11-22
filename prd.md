@@ -287,4 +287,6 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - `vercel.json`, `.gitignore`, `README.md`
 - **Riwayat Perubahan:**
   - [2026-11-22] Inisialisasi arsitektur sistem, penyusunan seluruh komponen kode, dan panduan deploy lengkap untuk pemula.
+  - [2026-11-22] Integrasi logo resmi brand TRIFTING OFFICIAL (transparan dark-mode & favicon).
+  - [2026-11-22] Penambahan fitur upload foto produk langsung dari kamera/galeri HP ke Google Drive dengan kompresi Canvas otomatis (v1.0.2).
 

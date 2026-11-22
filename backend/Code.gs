@@ -123,7 +123,10 @@ function doPost(e) {
       return jsonResponse({ success: false, message: 'Akses Ditolak: PIN Admin tidak valid!' });
     }
 
-    if (action === 'addProduct') {
+    if (action === 'uploadImage') {
+      var imgUrl = uploadImageToDrive(payload.base64, payload.fileName, payload.mimeType);
+      return jsonResponse({ success: true, url: imgUrl });
+    } else if (action === 'addProduct') {
       return jsonResponse(handleAddProduct(payload.data));
     } else if (action === 'updateProduct') {
       return jsonResponse(handleUpdateProduct(payload.id, payload.data));
@@ -495,6 +498,7 @@ function handleCheckoutHold(payload) {
 
 /**
  * Menambah produk baru ke Sheet Produk dengan ID sekuensial otomatis
+ * Mendukung upload foto file langsung (Base64 -> Google Drive)
  */
 function handleAddProduct(data) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -505,6 +509,28 @@ function handleAddProduct(data) {
   try {
     var newId = generateNextId(sheet, 'TRF-');
     var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+
+    // Proses Foto Utama (Upload dari File Base64 atau URL manual)
+    var mainPhotoUrl = data.mainPhoto || '';
+    if (data.mainPhotoBase64) {
+      mainPhotoUrl = uploadImageToDrive(data.mainPhotoBase64, 'main_' + newId, data.mainPhotoMime);
+    }
+
+    // Proses Foto Tambahan / Galeri
+    var extraPhotoUrls = [];
+    if (Array.isArray(data.extraPhotosBase64) && data.extraPhotosBase64.length > 0) {
+      for (var ep = 0; ep < data.extraPhotosBase64.length; ep++) {
+        var epUrl = uploadImageToDrive(data.extraPhotosBase64[ep], 'extra_' + newId + '_' + (ep + 1));
+        if (epUrl) extraPhotoUrls.push(epUrl);
+      }
+    }
+    if (data.extraPhotos) {
+      var manualExtras = Array.isArray(data.extraPhotos) ? data.extraPhotos : String(data.extraPhotos).split(',');
+      for (var me = 0; me < manualExtras.length; me++) {
+        var cleanMe = manualExtras[me].trim();
+        if (cleanMe && extraPhotoUrls.indexOf(cleanMe) === -1) extraPhotoUrls.push(cleanMe);
+      }
+    }
 
     var newRow = [
       newId,
@@ -517,8 +543,8 @@ function handleAddProduct(data) {
       data.defectNotes || '-',
       Number(data.modalPrice) || 0,
       Number(data.sellPrice) || 0,
-      data.mainPhoto || '',
-      Array.isArray(data.extraPhotos) ? data.extraPhotos.join(',') : (data.extraPhotos || ''),
+      mainPhotoUrl,
+      extraPhotoUrls.join(','),
       data.description || '',
       data.status || 'Tersedia',
       nowStr,
@@ -536,6 +562,7 @@ function handleAddProduct(data) {
 
 /**
  * Memperbarui data detail produk yang sudah ada
+ * Mendukung upload foto baru (Base64 -> Google Drive)
  */
 function handleUpdateProduct(id, data) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -557,11 +584,35 @@ function handleUpdateProduct(id, data) {
   if (data.defectNotes !== undefined) sheet.getRange(rowIndex, COL_PRODUK.CATATAN_MINUS + 1).setValue(data.defectNotes);
   if (data.modalPrice !== undefined) sheet.getRange(rowIndex, COL_PRODUK.HARGA_MODAL + 1).setValue(Number(data.modalPrice) || 0);
   if (data.sellPrice !== undefined) sheet.getRange(rowIndex, COL_PRODUK.HARGA_JUAL + 1).setValue(Number(data.sellPrice) || 0);
-  if (data.mainPhoto !== undefined) sheet.getRange(rowIndex, COL_PRODUK.FOTO_UTAMA + 1).setValue(data.mainPhoto);
-  if (data.extraPhotos !== undefined) {
+
+  // Update Foto Utama jika ada file baru diunggah
+  if (data.mainPhotoBase64) {
+    var uploadedMain = uploadImageToDrive(data.mainPhotoBase64, 'main_' + id, data.mainPhotoMime);
+    sheet.getRange(rowIndex, COL_PRODUK.FOTO_UTAMA + 1).setValue(uploadedMain);
+  } else if (data.mainPhoto !== undefined) {
+    sheet.getRange(rowIndex, COL_PRODUK.FOTO_UTAMA + 1).setValue(data.mainPhoto);
+  }
+
+  // Update Foto Tambahan jika ada file baru diunggah
+  if (Array.isArray(data.extraPhotosBase64) && data.extraPhotosBase64.length > 0) {
+    var newExtraUrls = [];
+    for (var ex = 0; ex < data.extraPhotosBase64.length; ex++) {
+      var exUrl = uploadImageToDrive(data.extraPhotosBase64[ex], 'extra_' + id + '_' + (ex + 1));
+      if (exUrl) newExtraUrls.push(exUrl);
+    }
+    if (data.extraPhotos) {
+      var existExtras = Array.isArray(data.extraPhotos) ? data.extraPhotos : String(data.extraPhotos).split(',');
+      for (var ee = 0; ee < existExtras.length; ee++) {
+        var cEe = existExtras[ee].trim();
+        if (cEe && newExtraUrls.indexOf(cEe) === -1) newExtraUrls.push(cEe);
+      }
+    }
+    sheet.getRange(rowIndex, COL_PRODUK.FOTO_TAMBAHAN + 1).setValue(newExtraUrls.join(','));
+  } else if (data.extraPhotos !== undefined) {
     var extra = Array.isArray(data.extraPhotos) ? data.extraPhotos.join(',') : data.extraPhotos;
     sheet.getRange(rowIndex, COL_PRODUK.FOTO_TAMBAHAN + 1).setValue(extra);
   }
+
   if (data.description !== undefined) sheet.getRange(rowIndex, COL_PRODUK.DESKRIPSI + 1).setValue(data.description);
 
   sheet.getRange(rowIndex, COL_PRODUK.TGL_UPDATE + 1).setValue(nowStr);
@@ -828,6 +879,40 @@ function parseExtraPhotos(val) {
   var str = String(val).trim();
   if (!str) return [];
   return str.split(',').map(function(item) { return item.trim(); }).filter(function(item) { return item.length > 0; });
+}
+
+/**
+ * Mengunggah data gambar Base64 ke folder Google Drive 'The TRifting - Foto Produk'
+ * Mengatur permission publik (Anyone with link view) dan mengembalikan URL CDN resmi: https://lh3.googleusercontent.com/d/FILE_ID
+ */
+function uploadImageToDrive(base64Data, fileName, mimeType) {
+  if (!base64Data) return '';
+  var str = String(base64Data).trim();
+  
+  // Jika sudah berupa URL online http/https, tidak perlu diunggah ulang
+  if (str.indexOf('http://') === 0 || str.indexOf('https://') === 0) {
+    return str;
+  }
+
+  var folderName = 'The TRifting - Foto Produk';
+  var folders = DriveApp.getFoldersByName(folderName);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+
+  var cleanBase64 = str;
+  var detectedMime = mimeType || 'image/jpeg';
+  if (str.indexOf(';base64,') !== -1) {
+    var parts = str.split(';base64,');
+    detectedMime = parts[0].replace('data:', '') || detectedMime;
+    cleanBase64 = parts[1];
+  }
+
+  var decodedBytes = Utilities.base64Decode(cleanBase64);
+  var safeName = (fileName || 'item_' + Date.now()) + (detectedMime.indexOf('png') !== -1 ? '.png' : '.jpg');
+  var blob = Utilities.newBlob(decodedBytes, detectedMime, safeName);
+  var file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  return 'https://lh3.googleusercontent.com/d/' + file.getId();
 }
 
 /**

@@ -18,7 +18,9 @@ const AdminState = {
   pin: '',
   dashboardData: null,
   activeTab: 'produk',
-  currentEditingProduct: null
+  currentEditingProduct: null,
+  selectedMainPhotoFile: null,
+  selectedExtraPhotoFiles: []
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -326,13 +328,27 @@ function populateSettingsForm(settings) {
 }
 
 /**
- * 4. Aksi CRUD Produk (Tambah & Edit)
+ * 4. Aksi CRUD Produk (Tambah & Edit) & Upload Gambar Langsung
  */
 function openAddProductModal() {
   AdminState.currentEditingProduct = null;
+  AdminState.selectedMainPhotoFile = null;
+  AdminState.selectedExtraPhotoFiles = [];
+
   document.getElementById('productFormModalTitle').textContent = 'Tambah Barang Thrift Baru';
   document.getElementById('productForm').reset();
   document.getElementById('prodIdField').value = '';
+
+  // Reset Foto Utama
+  const previewBox = document.getElementById('mainPhotoPreviewBox');
+  const placeholder = document.getElementById('mainPhotoPlaceholder');
+  if (previewBox) previewBox.style.display = 'none';
+  if (placeholder) placeholder.style.display = 'block';
+
+  // Reset Foto Tambahan
+  const extraContainer = document.getElementById('extraPhotosPreviewContainer');
+  if (extraContainer) extraContainer.innerHTML = '';
+
   document.getElementById('productFormModal').style.display = 'flex';
 }
 
@@ -341,6 +357,9 @@ function openEditProductModal(productId) {
   if (!p) return;
 
   AdminState.currentEditingProduct = p;
+  AdminState.selectedMainPhotoFile = null;
+  AdminState.selectedExtraPhotoFiles = [];
+
   document.getElementById('productFormModalTitle').textContent = `Edit Barang: ${p.id}`;
   
   document.getElementById('prodIdField').value = p.id;
@@ -353,21 +372,177 @@ function openEditProductModal(productId) {
   document.getElementById('prodDefectNotes').value = p.defectNotes || '-';
   document.getElementById('prodModalPrice').value = p.modalPrice;
   document.getElementById('prodSellPrice').value = p.sellPrice;
-  document.getElementById('prodMainPhoto').value = p.mainPhoto;
+  document.getElementById('prodMainPhoto').value = p.mainPhoto || '';
   document.getElementById('prodExtraPhotos').value = Array.isArray(p.extraPhotos) ? p.extraPhotos.join(', ') : (p.extraPhotos || '');
   document.getElementById('prodDescription').value = p.description || '';
 
+  // Tampilkan preview Foto Utama yang sudah ada
+  const previewBox = document.getElementById('mainPhotoPreviewBox');
+  const previewImg = document.getElementById('mainPhotoPreviewImg');
+  const placeholder = document.getElementById('mainPhotoPlaceholder');
+  if (p.mainPhoto) {
+    if (previewImg) previewImg.src = p.mainPhoto;
+    if (previewBox) previewBox.style.display = 'block';
+    if (placeholder) placeholder.style.display = 'none';
+  } else {
+    if (previewBox) previewBox.style.display = 'none';
+    if (placeholder) placeholder.style.display = 'block';
+  }
+
+  // Tampilkan preview Foto Tambahan yang sudah ada
+  const extraContainer = document.getElementById('extraPhotosPreviewContainer');
+  if (extraContainer) {
+    extraContainer.innerHTML = '';
+    const existExtras = Array.isArray(p.extraPhotos) ? p.extraPhotos : (p.extraPhotos ? p.extraPhotos.split(',') : []);
+    existExtras.forEach((url, idx) => {
+      const cleanUrl = url.trim();
+      if (cleanUrl) {
+        extraContainer.innerHTML += `
+          <div class="extra-thumb-box" id="existExtra_${idx}">
+            <img src="${escapeHtml(cleanUrl)}" alt="Foto ${idx + 1}">
+          </div>
+        `;
+      }
+    });
+  }
+
   document.getElementById('productFormModal').style.display = 'flex';
+}
+
+/**
+ * Handler saat file Foto Utama dipilih dari Kamera atau Galeri HP
+ */
+async function handleMainPhotoSelected(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    showAdminToast('Mengoptimasi foto utama...');
+    const compressed = await compressImage(file, 1200, 1200, 0.82);
+    AdminState.selectedMainPhotoFile = compressed;
+
+    // Tampilkan di preview
+    const previewBox = document.getElementById('mainPhotoPreviewBox');
+    const previewImg = document.getElementById('mainPhotoPreviewImg');
+    const placeholder = document.getElementById('mainPhotoPlaceholder');
+
+    if (previewImg) previewImg.src = compressed.base64;
+    if (previewBox) previewBox.style.display = 'block';
+    if (placeholder) placeholder.style.display = 'none';
+    showAdminToast('Foto utama siap diunggah!');
+  } catch (err) {
+    console.error('Compress main photo error:', err);
+    showAdminToast('Gagal memproses foto utama.', 'error');
+  }
+}
+
+/**
+ * Handler saat file Foto Tambahan dipilih
+ */
+async function handleExtraPhotosSelected(event) {
+  const files = Array.from(event.target.files);
+  if (!files || files.length === 0) return;
+
+  try {
+    showAdminToast(`Mengoptimasi ${files.length} foto tambahan...`);
+    for (let f of files) {
+      const compressed = await compressImage(f, 1200, 1200, 0.82);
+      AdminState.selectedExtraPhotoFiles.push(compressed);
+    }
+    renderExtraPhotosPreviews();
+    showAdminToast('Foto tambahan siap diunggah!');
+  } catch (err) {
+    console.error('Compress extra photo error:', err);
+    showAdminToast('Gagal memproses foto tambahan.', 'error');
+  }
+}
+
+function renderExtraPhotosPreviews() {
+  const container = document.getElementById('extraPhotosPreviewContainer');
+  if (!container) return;
+
+  container.innerHTML = AdminState.selectedExtraPhotoFiles.map((item, idx) => `
+    <div class="extra-thumb-box">
+      <img src="${item.base64}" alt="Thumb ${idx + 1}">
+      <button type="button" class="extra-thumb-del" onclick="removeExtraPhoto(${idx})">&times;</button>
+    </div>
+  `).join('');
+}
+
+function removeExtraPhoto(idx) {
+  AdminState.selectedExtraPhotoFiles.splice(idx, 1);
+  renderExtraPhotosPreviews();
+}
+
+function toggleManualUrl(wrapId) {
+  const el = document.getElementById(wrapId);
+  if (el) {
+    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+  }
+}
+
+/**
+ * Kompresi gambar di browser dengan HTML5 Canvas (Ukuran 5-10MB jadi ~200-300KB)
+ */
+function compressImage(file, maxWidth = 1200, maxHeight = 1200, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (e) => {
+      const img = new Image();
+      img.src = e.target.result;
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+        resolve({
+          base64: compressedBase64,
+          mime: 'image/jpeg',
+          name: file.name
+        });
+      };
+      img.onerror = (err) => reject(err);
+    };
+    reader.onerror = (err) => reject(err);
+  });
 }
 
 async function handleSaveProduct(e) {
   e.preventDefault();
   const btn = document.getElementById('btnSaveProduct');
   btn.disabled = true;
-  btn.textContent = 'Menyimpan...';
 
   const isEdit = !!AdminState.currentEditingProduct;
   const prodId = document.getElementById('prodIdField').value;
+
+  // Cek apakah ada file foto yang harus diupload
+  const hasNewMainPhoto = !!AdminState.selectedMainPhotoFile;
+  const hasNewExtraPhotos = AdminState.selectedExtraPhotoFiles.length > 0;
+
+  if (hasNewMainPhoto || hasNewExtraPhotos) {
+    btn.textContent = 'Mengunggah Foto ke Drive...';
+  } else {
+    btn.textContent = 'Menyimpan Barang...';
+  }
 
   const dataPayload = {
     name: document.getElementById('prodName').value.trim(),
@@ -383,6 +558,17 @@ async function handleSaveProduct(e) {
     extraPhotos: document.getElementById('prodExtraPhotos').value.trim(),
     description: document.getElementById('prodDescription').value.trim()
   };
+
+  // Lampirkan Base64 Foto Utama jika dipilih dari file/kamera
+  if (AdminState.selectedMainPhotoFile) {
+    dataPayload.mainPhotoBase64 = AdminState.selectedMainPhotoFile.base64;
+    dataPayload.mainPhotoMime = AdminState.selectedMainPhotoFile.mime;
+  }
+
+  // Lampirkan Base64 Foto Tambahan jika ada
+  if (AdminState.selectedExtraPhotoFiles.length > 0) {
+    dataPayload.extraPhotosBase64 = AdminState.selectedExtraPhotoFiles.map(f => f.base64);
+  }
 
   const payload = {
     pin: AdminState.pin,
@@ -400,7 +586,7 @@ async function handleSaveProduct(e) {
     const result = await res.json();
 
     if (result.success) {
-      showAdminToast(result.message || 'Barang berhasil disimpan!');
+      showAdminToast(result.message || 'Barang & Foto berhasil disimpan ke Google Drive!');
       closeAdminModal('productFormModal');
       loadAdminDashboard();
     } else {
@@ -408,7 +594,7 @@ async function handleSaveProduct(e) {
     }
   } catch (err) {
     console.error('Save product error:', err);
-    showAdminToast('Terjadi kesalahan koneksi ke server.', 'error');
+    showAdminToast('Terjadi kesalahan koneksi saat mengunggah foto.', 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Simpan Barang';
