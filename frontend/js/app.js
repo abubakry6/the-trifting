@@ -106,7 +106,7 @@ function startDropCountdown(targetDateStr) {
     const diff = target - now;
 
     if (isNaN(target) || diff <= 0) {
-      countdownEl.innerHTML = '<span style="color:#ccff00;">LIVE NOW! 🔥</span>';
+      countdownEl.innerHTML = '<span style="color:#10b981;">LIVE NOW! 🔥</span>';
       return;
     }
 

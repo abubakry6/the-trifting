@@ -209,7 +209,7 @@ function renderProductsTable(products) {
 
     return `
       <tr>
-        <td style="font-family:monospace; color:#ccff00; font-weight:700;">${escapeHtml(p.id)}</td>
+        <td style="font-family:monospace; color:#10b981; font-weight:700;">${escapeHtml(p.id)}</td>
         <td>
           <div style="display:flex; align-items:center; gap:8px;">
             <img src="${escapeHtml(p.mainPhoto || 'https://via.placeholder.com/40')}" style="width:36px; height:36px; border-radius:4px; object-fit:cover; background:#000;" onerror="this.src='https://via.placeholder.com/40'">
@@ -222,7 +222,7 @@ function renderProductsTable(products) {
         <td>${p.chestWidth ? p.chestWidth + ' cm' : '-'} / ${p.length ? p.length + ' cm' : '-'}</td>
         <td><span class="badge-status ${p.condition === 'Like New' ? 'tersedia' : p.condition === 'Ada Minus' ? 'dibooking' : ''}" style="font-size:0.65rem;">${escapeHtml(p.condition)}</span></td>
         <td style="color:#9ca3af;">Rp ${formatNumber(p.modalPrice)}</td>
-        <td style="color:#ccff00; font-weight:700;">Rp ${formatNumber(p.sellPrice)}</td>
+        <td style="color:#f8fafc; font-weight:700;">Rp ${formatNumber(p.sellPrice)}</td>
         <td style="color:#10b981; font-weight:700;">Rp ${formatNumber(p.sellPrice - p.modalPrice)}</td>
         <td>
           <span class="badge-status ${statusClass}">${escapeHtml(p.status)}</span>
@@ -260,7 +260,7 @@ function renderTransactionsTable(transactions) {
 
   tbody.innerHTML = transactions.map(t => `
     <tr>
-      <td style="font-family:monospace; color:#ccff00;">${escapeHtml(t.id)}</td>
+      <td style="font-family:monospace; color:#10b981;">${escapeHtml(t.id)}</td>
       <td style="white-space:nowrap;">${escapeHtml(t.date)}</td>
       <td><strong>${escapeHtml(t.productName)}</strong> <span style="font-size:0.75rem; color:#9ca3af;">(${escapeHtml(t.productId)})</span></td>
       <td>Rp ${formatNumber(t.modalPrice)}</td>
@@ -297,13 +297,13 @@ function renderCustomersTable(customers) {
       <tr>
         <td style="font-weight:700;">${escapeHtml(c.name)}</td>
         <td>
-          <a href="https://wa.me/${cleanWa}" target="_blank" class="btn-admin" style="font-size:0.75rem; padding:2px 8px; color:#ccff00;">
+          <a href="https://wa.me/${cleanWa}" target="_blank" class="btn-admin" style="font-size:0.75rem; padding:2px 8px; color:#10b981;">
             💬 ${escapeHtml(c.whatsapp)}
           </a>
         </td>
         <td style="font-size:0.8rem; color:#9ca3af;">${escapeHtml(c.address)}</td>
         <td style="text-align:center; font-weight:700;">${c.totalTrx}x</td>
-        <td style="color:#ccff00; font-weight:800;">Rp ${formatNumber(c.totalSpend)}</td>
+        <td style="color:#f8fafc; font-weight:800;">Rp ${formatNumber(c.totalSpend)}</td>
         <td style="color:#9ca3af; font-size:0.8rem;">${escapeHtml(c.lastPurchase)}</td>
       </tr>
     `;

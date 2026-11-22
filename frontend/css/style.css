@@ -1,42 +1,44 @@
 /* ==========================================================================
    [The TRifting] - style.css
-   Desain Dark Streetwear & Aesthetic Urban Thrifting (Human-Crafted Look)
-   Mobile-First, High Contrast, Clean Typography, Neon Lime Accent
+   Desain Luxury Dark Emerald & Deep Slate (Human-Crafted Anti-AI Look)
+   Mobile-First, Refined Hierarchy, Plus Jakarta Sans, Soft Emerald Accent
    ========================================================================== */
 
 :root {
-  --bg-main: #0c0d10;
-  --bg-card: #15171e;
-  --bg-card-hover: #1c1e28;
-  --bg-modal: #12141a;
-  --bg-input: #0e0f14;
+  --bg-main: #0b0d13;
+  --bg-card: #131622;
+  --bg-card-hover: #191d2c;
+  --bg-modal: #111420;
+  --bg-input: #0c0e16;
   
-  --border-subtle: #242733;
-  --border-focus: #ccff00;
+  --border-subtle: #1e2436;
+  --border-focus: #10b981;
   
-  --text-main: #f9fafb;
-  --text-muted: #9ca3af;
-  --text-dark: #000000;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dark: #022c22;
   
-  --accent-lime: #ccff00;
-  --accent-lime-hover: #b8e600;
-  --accent-red: #ef4444;
-  --accent-amber: #f59e0b;
-  --accent-blue: #3b82f6;
   --accent-emerald: #10b981;
+  --accent-emerald-hover: #059669;
+  --accent-emerald-subtle: rgba(16, 185, 129, 0.12);
+  --accent-lime: #10b981;
+  --accent-lime-hover: #059669;
+  --accent-red: #f43f5e;
+  --accent-amber: #f59e0b;
+  --accent-blue: #38bdf8;
   
-  --font-heading: 'Impact', 'Arial Black', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 0 15px rgba(204, 255, 0, 0.25);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 20px rgba(16, 185, 129, 0.18);
   
-  --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
@@ -126,14 +128,15 @@ body {
 }
 
 .brand-badge {
-  background-color: var(--accent-lime);
-  color: var(--text-dark);
+  background-color: var(--accent-emerald-subtle);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: var(--accent-emerald);
   font-size: 0.65rem;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
 }
 
 .header-actions {
@@ -231,38 +234,38 @@ body {
 }
 
 /* ==========================================================================
-   HERO BANNER (Streetwear Urban Vibe)
+   HERO BANNER (Refined Vintage & Curated Aesthetic)
    ========================================================================== */
 .hero-section {
   position: relative;
-  background: radial-gradient(circle at 50% 20%, rgba(204, 255, 0, 0.08) 0%, rgba(12, 13, 16, 0) 70%),
-              linear-gradient(180deg, #11131a 0%, #0c0d10 100%);
+  background: radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.08) 0%, rgba(11, 13, 19, 0) 70%),
+              linear-gradient(180deg, #10131d 0%, #0b0d13 100%);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 48px 16px 40px;
+  padding: 56px 16px 44px;
   text-align: center;
 }
 
 .hero-tagline {
-  color: var(--accent-lime);
-  font-size: 0.8rem;
-  font-weight: 800;
+  color: var(--accent-emerald);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .hero-title {
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 6vw, 3.8rem);
-  line-height: 1.05;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 12px;
+  font-size: clamp(2rem, 5.5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  margin-bottom: 14px;
 }
 
 .hero-title .highlight {
-  color: var(--accent-lime);
-  text-shadow: var(--shadow-glow);
+  color: var(--accent-emerald);
+  text-shadow: none;
 }
 
 .hero-subtitle {
