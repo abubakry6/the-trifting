@@ -339,6 +339,11 @@ function openAddProductModal() {
   document.getElementById('productForm').reset();
   document.getElementById('prodIdField').value = '';
 
+  const fileInput = document.getElementById('prodMainPhotoFile');
+  if (fileInput) fileInput.value = '';
+  const extraInput = document.getElementById('prodExtraPhotosFiles');
+  if (extraInput) extraInput.value = '';
+
   // Reset Foto Utama
   const previewBox = document.getElementById('mainPhotoPreviewBox');
   const placeholder = document.getElementById('mainPhotoPlaceholder');
@@ -359,6 +364,11 @@ function openEditProductModal(productId) {
   AdminState.currentEditingProduct = p;
   AdminState.selectedMainPhotoFile = null;
   AdminState.selectedExtraPhotoFiles = [];
+
+  const fileInput = document.getElementById('prodMainPhotoFile');
+  if (fileInput) fileInput.value = '';
+  const extraInput = document.getElementById('prodExtraPhotosFiles');
+  if (extraInput) extraInput.value = '';
 
   document.getElementById('productFormModalTitle').textContent = `Edit Barang: ${p.id}`;
   

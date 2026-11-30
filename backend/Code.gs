@@ -912,7 +912,20 @@ function uploadImageToDrive(base64Data, fileName, mimeType) {
   var file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
-  return 'https://lh3.googleusercontent.com/d/' + file.getId();
+  var fileId = file.getId();
+  // Gunakan Google Drive Thumbnail CDN yang cepat dan kebal dari pemblokiran cookies pihak ketiga
+  return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200';
+}
+
+/**
+ * Jalankan fungsi ini sekali di editor Apps Script untuk memicu pop-up otorisasi izin Google Drive!
+ */
+function testDrivePermission() {
+  var folderName = 'The TRifting - Foto Produk';
+  var folders = DriveApp.getFoldersByName(folderName);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+  Logger.log('Otorisasi Google Drive Berhasil! Folder siap di: ' + folder.getName());
+  return 'Izin Google Drive AKTIF';
 }
 
 /**

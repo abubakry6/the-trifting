@@ -284,3 +284,14 @@ function formatHeaderRow(sheet, numColumns) {
   range.setHorizontalAlignment('center');
   sheet.autoResizeColumns(1, numColumns);
 }
+
+/**
+ * Jalankan fungsi ini sekali di editor Apps Script untuk memicu pop-up otorisasi izin Google Drive!
+ */
+function testDrivePermission() {
+  var folderName = 'The TRifting - Foto Produk';
+  var folders = DriveApp.getFoldersByName(folderName);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+  Logger.log('Otorisasi Google Drive Berhasil! Folder siap di: ' + folder.getName());
+  return 'Izin Google Drive AKTIF';
+}
