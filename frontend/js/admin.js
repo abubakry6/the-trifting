@@ -536,6 +536,59 @@ function compressImage(file, maxWidth = 1200, maxHeight = 1200, quality = 0.82) 
   });
 }
 
+/**
+ * Mengunggah gambar base64 ke Cloud Image Hosting (Permanen, Cepat, Zero-Spreadsheet)
+ * Menggunakan Vercel Serverless /api/upload dengan fallback ke FreeImage API
+ */
+async function uploadImageToCloud(base64Data) {
+  if (!base64Data) return null;
+
+  // 1. Prioritas Utama: Vercel Serverless Function /api/upload
+  try {
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: base64Data })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.success && data.url) {
+        return data.url;
+      }
+    }
+  } catch (err) {
+    console.warn('Vercel api/upload fetch error, trying direct fallback...', err);
+  }
+
+  // 2. Fallback: Direct upload ke freeimage.host
+  try {
+    let cleanBase64 = base64Data;
+    if (cleanBase64.includes(',')) {
+      cleanBase64 = cleanBase64.split(',')[1];
+    }
+    const formData = new URLSearchParams();
+    formData.append('key', '6d207e02198a847aa98d0a2a901485a5');
+    formData.append('source', cleanBase64);
+    formData.append('format', 'json');
+
+    const res2 = await fetch('https://freeimage.host/api/1/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formData.toString()
+    });
+    if (res2.ok) {
+      const data2 = await res2.json();
+      if (data2 && data2.image && data2.image.url) {
+        return data2.image.url;
+      }
+    }
+  } catch (err2) {
+    console.error('Direct fallback cloud upload error:', err2);
+  }
+
+  return null;
+}
+
 async function handleSaveProduct(e) {
   e.preventDefault();
   const btn = document.getElementById('btnSaveProduct');
@@ -543,16 +596,6 @@ async function handleSaveProduct(e) {
 
   const isEdit = !!AdminState.currentEditingProduct;
   const prodId = document.getElementById('prodIdField').value;
-
-  // Cek apakah ada file foto yang harus diupload
-  const hasNewMainPhoto = !!AdminState.selectedMainPhotoFile;
-  const hasNewExtraPhotos = AdminState.selectedExtraPhotoFiles.length > 0;
-
-  if (hasNewMainPhoto || hasNewExtraPhotos) {
-    btn.textContent = 'Mengunggah Foto ke Drive...';
-  } else {
-    btn.textContent = 'Menyimpan Barang...';
-  }
 
   const dataPayload = {
     name: document.getElementById('prodName').value.trim(),
@@ -569,16 +612,37 @@ async function handleSaveProduct(e) {
     description: document.getElementById('prodDescription').value.trim()
   };
 
-  // Lampirkan Base64 Foto Utama jika dipilih dari file/kamera
+  // 1. Upload Foto Utama ke Cloud jika ada file baru dipilih
   if (AdminState.selectedMainPhotoFile) {
-    dataPayload.mainPhotoBase64 = AdminState.selectedMainPhotoFile.base64;
-    dataPayload.mainPhotoMime = AdminState.selectedMainPhotoFile.mime;
+    btn.textContent = 'Mengunggah Foto Utama...';
+    showAdminToast('Mengunggah foto utama ke cloud...');
+    const uploadedUrl = await uploadImageToCloud(AdminState.selectedMainPhotoFile.base64);
+    if (uploadedUrl) {
+      dataPayload.mainPhoto = uploadedUrl;
+    } else {
+      showAdminToast('Gagal mengunggah foto utama. Periksa koneksi internet Anda.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Simpan Barang';
+      return;
+    }
   }
 
-  // Lampirkan Base64 Foto Tambahan jika ada
+  // 2. Upload Foto Tambahan ke Cloud jika ada file baru dipilih
   if (AdminState.selectedExtraPhotoFiles.length > 0) {
-    dataPayload.extraPhotosBase64 = AdminState.selectedExtraPhotoFiles.map(f => f.base64);
+    btn.textContent = 'Mengunggah Foto Tambahan...';
+    const extraUrls = [];
+    for (let i = 0; i < AdminState.selectedExtraPhotoFiles.length; i++) {
+      showAdminToast(`Mengunggah foto tambahan (${i + 1}/${AdminState.selectedExtraPhotoFiles.length})...`);
+      const url = await uploadImageToCloud(AdminState.selectedExtraPhotoFiles[i].base64);
+      if (url) extraUrls.push(url);
+    }
+    if (extraUrls.length > 0) {
+      const existingExtras = dataPayload.extraPhotos ? dataPayload.extraPhotos.split(',').map(s => s.trim()).filter(Boolean) : [];
+      dataPayload.extraPhotos = existingExtras.concat(extraUrls).join(',');
+    }
   }
+
+  btn.textContent = 'Menyimpan Barang...';
 
   const payload = {
     pin: AdminState.pin,
@@ -596,7 +660,7 @@ async function handleSaveProduct(e) {
     const result = await res.json();
 
     if (result.success) {
-      showAdminToast(result.message || 'Barang & Foto berhasil disimpan ke Google Drive!');
+      showAdminToast(result.message || 'Barang & Foto berhasil disimpan!');
       closeAdminModal('productFormModal');
       loadAdminDashboard();
     } else {
@@ -604,7 +668,7 @@ async function handleSaveProduct(e) {
     }
   } catch (err) {
     console.error('Save product error:', err);
-    showAdminToast('Terjadi kesalahan koneksi saat mengunggah foto.', 'error');
+    showAdminToast('Terjadi kesalahan koneksi saat menyimpan barang.', 'error');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Simpan Barang';

@@ -10,7 +10,7 @@
       "destination": "/frontend/admin.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/frontend/$1"
     }
   ]

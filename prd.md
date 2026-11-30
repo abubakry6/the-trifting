@@ -290,4 +290,6 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   - [2026-11-22] Integrasi logo resmi brand TRIFTING OFFICIAL (transparan dark-mode & favicon).
   - [2026-11-22] Penambahan fitur upload foto produk langsung dari kamera/galeri HP ke Google Drive dengan kompresi Canvas otomatis (v1.0.2).
   - [2026-11-23] Redesain tampilan dan warna profesional (v1.0.3): Luxury Dark Emerald & Deep Slate (#0b0d13, #131622), tipografi modern Plus Jakarta Sans, dan penyelarasan aksen warna dengan logo resmi TRIFTING OFFICIAL.
+  - [2026-11-30] Implementasi Zero-Spreadsheet Auto Cloud Image Upload (v1.0.4): Foto produk dari kamera/galeri diunggah otomatis ke cloud storage permanen melalui Vercel Serverless Function (/api/upload) dan FreeImage fallback. Pengguna 100% tidak perlu membuka Google Sheets atau Apps Script untuk upload foto produk baru.
+
 
